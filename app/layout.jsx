@@ -1,7 +1,6 @@
 import localFont from "next/font/local";
 import "./globals.css";
-import SiteHeader from "./components/SiteHeader";
-import LeaveGate from "./components/LeaveGate";
+import SiteNav from "./components/SiteNav";
 
 const editorial = localFont({
   src: [
@@ -14,33 +13,27 @@ const editorial = localFont({
   fallback: ["Times New Roman", "serif"],
 });
 
-const description =
-  "Applied AI for ambitious financial services companies. We deploy AI and frontier technologies safely across the financial services industry.";
+const description = "We research frontier technology's social impact.";
 
 export const metadata = {
-  title: "Manifold",
+  title: { default: "Manifold Research", template: "%s · Manifold Research" },
   description,
   metadataBase: new URL("https://manifoldlabs.app"),
-  openGraph: {
-    title: "Manifold",
-    description,
-    type: "website",
-  },
+  openGraph: { title: "Manifold Research", description, type: "website" },
 };
 
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#d9d9d9",
+  themeColor: "#F5F4F0",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={editorial.variable}>
       <body>
-        <LeaveGate />
-        <SiteHeader />
-        {children}
+        <SiteNav />
+        <main className="page">{children}</main>
       </body>
     </html>
   );

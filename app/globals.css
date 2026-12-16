@@ -1,32 +1,43 @@
 /* ============================================================
-   Fonts — PP Editorial New is the only face. Loaded via next/font/local
-   in layout.jsx, which exposes it as --font-editorial.
-   ============================================================ */
-
-/* ============================================================
-   Tokens
+   Tokens. PP Editorial New is loaded in layout.jsx as --font-editorial.
    ============================================================ */
 :root {
-  --red: #c74135;
+  --paper: #f5f4f0;
   --ink: #1b1b1a;
-  --nav: #5c5c5a;
-  --paper: #ffffff;
+  --muted: #6e6d68;
+  --faint: rgba(27, 27, 26, 0.16);
+  --red: #c74135;
+
+  /* Nav glass */
+  --glass: rgba(236, 234, 228, 0.5);
+  --glass-liquid: rgba(240, 238, 232, 0.48);
+  --glass-rim: rgba(255, 255, 255, 0.45);
+  --glass-hi: rgba(255, 255, 255, 0.9);
+  --glass-lo: rgba(255, 255, 255, 0.5);
+  --glass-lift: rgba(27, 27, 26, 0.04);
+  --tab: #fff;
+  --tab-shadow: rgba(0, 0, 0, 0.06);
+  --link: rgba(27, 27, 26, 0.62);
+  --link-hover: rgba(255, 255, 255, 0.45);
+
+  /* Footer plots: solid grays (no transparency, so overlapping marks never
+     stack) */
+  --aside: #888785; /* text, dots (~50% ink on paper) */
+  --aside-line: #787775; /* drawn lines: a touch darker */
+  --aside-axis: #b8b7b3; /* axes stay in the background */
+  --aside-faint: #c9c8c3; /* dimmed dots */
+  --heart: #d8312a; /* the logo's red: one accent echoing the nav */
+
   --font-serif: var(--font-editorial), "Times New Roman", serif;
-  /* PP Editorial New: cap height (OS/2 sCapHeight 800/1000 upm) and how far
-     the M's bottom serifs dip below the baseline (measured) */
-  --cap-height: 0.8;
-  --serif-overshoot: 0.02;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue",
+    Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  --wordmark-size: clamp(25.9px, 2.74vw, 43.2px);
-  --nav-size: clamp(14px, 1.05vw, 16px);
-
-  /* Shared horizontal gutter: wordmark, nav and panel copy all align to it */
-  --gutter: clamp(20px, 4.1vw, 64px);
-  /* Distance from viewport bottom to the bottom of the panel copy */
-  --copy-bottom: clamp(88px, 13vh, 140px);
-
-  --fade: 700ms;
-  --ease: cubic-bezier(0.25, 1, 0.5, 1);
+  --gutter: clamp(20px, 2.25vw, 32px);
+  /* Nav pill's distance from the top = footer row's distance from the bottom */
+  --edge: 24px;
+  --bar-h: 56px; /* nav pill height = footer row height */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 *,
@@ -41,2128 +52,801 @@ body {
   padding: 0;
 }
 
-/* Discrete scroll stops, scoped to pages that render panels */
-html:has(.panels) {
-  scroll-snap-type: y mandatory;
-}
-
 body {
-  background: #1a1a1a;
-  color: var(--paper);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
   font-family: var(--font-serif);
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  /* Never fake bold/italic — only real cuts of the face */
   font-synthesis: none;
+}
+
+p {
+  margin: 0;
 }
 
 a {
   color: inherit;
 }
 
-button {
-  font: inherit;
-}
-
-/* ============================================================
-   Load sequence — items fade in left → right by --i
-   ============================================================ */
-.reveal {
-  opacity: 0;
-  animation: reveal 900ms ease forwards;
-  animation-delay: calc(150ms + var(--i, 0) * 140ms);
-}
-
-@keyframes reveal {
-  to {
-    opacity: 1;
-  }
-}
-
-/* ============================================================
-   Backdrop — fixed for the life of the page
-   ============================================================ */
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  background: #cfcfcf;
-}
-
-.backdrop__image {
-  object-fit: cover;
-  object-position: 55% 50%;
-}
-
-/* ============================================================
-   Header — fixed wordmark + nav
-   ============================================================ */
-.site-header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 20;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 24px;
-  padding: clamp(20px, 3.1vw, 48px) var(--gutter) 0;
-  pointer-events: none;
-}
-
-.site-header > * {
-  pointer-events: auto;
-}
-
-/* Scrolled-under state (SiteHeader, [data-header-clear] pages). filter
-   rather than opacity: the .reveal entrance pins each item's opacity, and
-   opacity on the header itself would switch off the menu overlay's blur */
-.site-header > :is(.wordmark, .site-nav, .menu-toggle) {
-  transition: filter 300ms ease, visibility 0s, color 300ms ease;
-}
-
-.site-header[data-hidden] > :is(.wordmark, .site-nav, .menu-toggle) {
-  filter: opacity(0);
-  visibility: hidden;
-  transition: filter 300ms ease, visibility 0s linear 300ms, color 300ms ease;
-}
-
-/* The icon is sized to the cap height and sits on the text baseline, so its
-   top and bottom edges line up exactly with the top and bottom of the "M". */
-.wordmark {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.36em;
-  font-size: var(--wordmark-size);
-  line-height: 1;
-  color: var(--paper);
-  text-decoration: none;
-}
-
-.wordmark__icon {
-  flex: none;
-  display: block;
-  height: calc((var(--cap-height) + var(--serif-overshoot)) * 1em);
-  width: auto;
-  /* Baseline alignment puts the bottom edge on the baseline; drop it by the
-     overshoot so it meets the serifs (transform keeps the line box untouched) */
-  transform: translateY(calc(var(--serif-overshoot) * 1em));
-}
-
-.wordmark__text {
-  letter-spacing: -0.005em;
-}
-
-/* Sits on the wordmark's baseline, then lifts by the difference in half
-   cap-heights so the nav's capitals are centered on the wordmark block
-   (icon + "Manifold", whose bottom includes the M's serif overshoot). */
-.site-nav {
-  display: flex;
-  align-items: baseline;
-  transform: translateY(
-    calc(
-      (var(--nav-size) - var(--wordmark-size)) * var(--cap-height) / 2 +
-        var(--wordmark-size) * var(--serif-overshoot) / 2
-    )
-  );
-  gap: clamp(20px, 2.6vw, 40px);
-}
-
-.site-nav__link {
-  font-size: var(--nav-size);
-  color: var(--nav);
-  text-decoration: none;
-  transition: color 200ms ease;
-}
-
-.site-nav__link:hover {
-  color: var(--ink);
-}
-
-.site-nav__link.is-accent {
-  color: var(--red);
-}
-
-.site-nav__link.is-accent:hover {
-  color: #a5342a;
-}
-
-/* ============================================================
-   Mobile menu — hamburger + centered overlay (≤720px only)
-   ============================================================ */
-.menu-toggle {
-  display: none;
-  position: relative;
-  z-index: 2;
-  width: 44px;
-  height: 44px;
-  align-self: center;
-  margin-right: -10px;
-  /* center on the capitals, not the line box (which includes descender room) */
-  transform: translateY(-3px);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: color 300ms ease;
-}
-
-.menu-toggle__bar {
-  position: absolute;
-  left: 10px;
-  width: 24px;
-  height: 1.5px;
-  border-radius: 1px;
-  background: currentColor;
-  transition: transform 350ms var(--ease), opacity 200ms ease;
-}
-
-.menu-toggle__bar:nth-child(1) {
-  top: 15px;
-}
-
-.menu-toggle__bar:nth-child(2) {
-  top: 21.25px;
-}
-
-.menu-toggle__bar:nth-child(3) {
-  top: 27.5px;
-}
-
-.site-header[data-menu-open="true"] .menu-toggle {
-  color: var(--paper);
-}
-
-.site-header[data-menu-open="true"] .menu-toggle__bar:nth-child(1) {
-  transform: translateY(6.25px) rotate(45deg);
-}
-
-.site-header[data-menu-open="true"] .menu-toggle__bar:nth-child(2) {
-  opacity: 0;
-}
-
-.site-header[data-menu-open="true"] .menu-toggle__bar:nth-child(3) {
-  transform: translateY(-6.25px) rotate(-45deg);
-}
-
-.menu-toggle:focus-visible {
-  outline: 1px solid currentColor;
-  outline-offset: -4px;
-  border-radius: 6px;
-}
-
-.menu-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  place-items: center;
-  /* As sheer as legibility allows: a heavy blur does most of the work,
-     evening out the bright dune crest, so the tint can stay very light.
-     Measured: white links ≥ 3.9:1 on all tested phone sizes (AA large text). */
-  background: rgba(16, 16, 16, 0.12);
-  -webkit-backdrop-filter: blur(40px) saturate(110%);
-  backdrop-filter: blur(40px) saturate(110%);
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 400ms ease, visibility 0s linear 400ms;
-}
-
-.menu-overlay[data-open="true"] {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 400ms ease, visibility 0s;
-}
-
-.menu-overlay__nav {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-}
-
-.menu-overlay__link {
-  padding: 6px 16px;
-  font-size: 34px;
-  line-height: 1.1;
-  color: var(--paper);
-  text-decoration: none;
-  text-shadow: 0 0 20px rgba(0, 0, 0, 0.35);
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 300ms ease, transform 500ms var(--ease);
-}
-
-.menu-overlay[data-open="true"] .menu-overlay__link {
-  opacity: 1;
-  transform: translateY(0);
-  transition-delay: calc(80ms + var(--j) * 50ms);
-}
-
-.menu-overlay__link.is-accent {
-  color: var(--red);
-}
-
-/* ============================================================
-   Panels
-   ============================================================ */
-.panels {
-  position: relative;
-  z-index: 10;
-}
-
-.panel {
-  height: 100vh;
-  height: 100svh;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-}
-
-.panel__content {
-  position: fixed;
-  left: var(--gutter);
-  right: var(--gutter);
-  bottom: var(--copy-bottom);
-  max-width: 880px;
-  text-shadow: 0 1px 24px rgba(0, 0, 0, 0.25);
-
-  /* Outgoing: fade out, drift down */
-  opacity: 0;
-  transform: translateY(8px);
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity var(--fade) ease, transform var(--fade) var(--ease),
-    visibility 0s linear var(--fade);
-}
-
-.panel__content[data-active="true"] {
-  /* Incoming: fade in, drift up into place */
-  opacity: 1;
-  transform: translateY(0);
-  visibility: visible;
-  pointer-events: auto;
-  transition: opacity var(--fade) ease, transform var(--fade) var(--ease),
-    visibility 0s;
-}
-
-.panel__title {
-  margin: 0 0 0.6em;
-  font-size: clamp(26px, 2.5vw, 40px);
-  font-weight: 400;
-  line-height: 1.15;
-  letter-spacing: -0.005em;
-}
-
-.panel__body {
-  margin: 0 0 1.4em;
-  font-size: clamp(17px, 1.4vw, 22px);
-  line-height: 1.4;
-  max-width: 40em;
-}
-
-.panel__body:last-child {
-  margin-bottom: 0;
-}
-
-.panel__body em {
-  font-style: italic;
-}
-
-.panel__link {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
-}
-
-.panel__cta {
-  margin-top: clamp(28px, 3.4vw, 52px);
-}
-
-/* Single-screen placeholder (not-found / coming soon) */
-.placeholder {
-  position: fixed;
-  left: var(--gutter);
-  right: var(--gutter);
-  bottom: var(--copy-bottom);
-  z-index: 10;
-  text-shadow: 0 1px 24px rgba(0, 0, 0, 0.25);
-}
-
-/* ============================================================
-   Contact — form pinned bottom-left like the panel copy, but in
-   normal flow so it can scroll on short screens
-   ============================================================ */
-/* Soft dark wash from the bottom-left so the form reads over the bright sky */
-.contact-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: radial-gradient(
-      ellipse 85% 140% at 0% 100%,
-      rgba(0, 0, 0, 0.62) 0%,
-      rgba(0, 0, 0, 0.5) 40%,
-      rgba(0, 0, 0, 0.28) 65%,
-      rgba(0, 0, 0, 0) 85%
-    );
-  animation: fade-in 1400ms ease both;
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
-/* Heading, fields and email row ease in left → right, staggered by --i,
-   and settle in their normal position */
-.contact-pan,
-.pan-in {
-  animation: pan-in 1000ms var(--ease) both;
-  animation-delay: calc(300ms + var(--i, 0) * 80ms);
-}
-
-@keyframes pan-in {
-  from {
-    opacity: 0;
-    transform: translateX(-28px);
-  }
-}
-
-.contact {
-  position: relative;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-height: 100vh;
-  min-height: 100svh;
-  max-width: calc(560px + var(--gutter) * 2);
-  padding: calc(var(--wordmark-size) + clamp(56px, 7vw, 96px)) var(--gutter)
-    var(--copy-bottom);
-  text-shadow: 0 1px 24px rgba(0, 0, 0, 0.25);
-}
-
-.contact-form {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 0.4em;
-}
-
-.contact-form .is-full {
-  grid-column: 1 / -1;
-}
-
-.contact-form input,
-.contact-form textarea {
-  display: block;
-  width: 100%;
-  padding: 0.7em 0.85em 0.6em;
-  font: inherit;
-  font-size: 17px;
-  line-height: 1.35;
-  color: var(--paper);
-  background: rgba(20, 20, 20, 0.32);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  border-radius: 6px;
-  /* Frosted glass like the mobile menu overlay, a touch more saturated */
-  -webkit-backdrop-filter: blur(40px) saturate(125%);
-  backdrop-filter: blur(40px) saturate(125%);
-  outline: none;
-  transition: border-color 200ms ease, background-color 200ms ease;
-}
-
-.contact-form textarea {
-  min-height: 7.5em;
-  resize: vertical;
-}
-
-.contact-form input::placeholder,
-.contact-form textarea::placeholder {
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.contact-form input:focus,
-.contact-form textarea:focus {
-  border-color: rgba(255, 255, 255, 0.85);
-  background: rgba(20, 20, 20, 0.42);
-}
-
-.contact-form [aria-invalid="true"] {
-  border-color: #ff8a7d;
-}
-
-.contact-form__error {
-  margin: 6px 2px 0;
-  font-size: 14px;
-  line-height: 1.3;
-  color: #ffb3a8;
-}
-
-/* Off-screen rather than display:none, which some bots skip */
-.contact-form__honey {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-
-.contact-form__actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-top: 14px;
-}
-
-.contact-form .shiny-cta {
-  font-size: clamp(18px, 1.4vw, 21px);
-  cursor: pointer;
-}
-
-.contact-form .shiny-cta:disabled {
-  cursor: progress;
-  opacity: 0.8;
-}
-
-.contact__status {
-  margin: 0;
-  font-size: clamp(17px, 1.4vw, 22px);
-  line-height: 1.4;
-}
-
-.contact__error {
-  margin: 0;
-  font-size: 15px;
-}
-
-.contact__divider {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 28px 0 16px;
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.contact__divider::before,
-.contact__divider::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: rgba(255, 255, 255, 0.4);
-}
-
-.contact__email {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
-  font-size: clamp(17px, 1.4vw, 22px);
-}
-
-.contact__email a {
-  text-decoration-color: rgba(255, 255, 255, 0.6);
-}
-
-.contact__copy {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px 3px;
-  font-size: 14px;
-  color: var(--paper);
-  background: rgba(20, 20, 20, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 5px;
-  cursor: pointer;
-  transition: border-color 200ms ease;
-}
-
-.contact__copy:hover {
-  border-color: rgba(255, 255, 255, 0.85);
-}
-
-.contact__copy svg {
-  width: 13px;
-  height: 13px;
-}
-
 .sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
-  margin: -1px;
   padding: 0;
+  margin: -1px;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
 }
 
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
 /* ============================================================
-   Blog — the dune backdrop frosts over, then one row per post
-   (title · tag · date) with a subscribe block at the bottom
+   Nav: floating frosted pill with a sliding tab behind the current page
    ============================================================ */
-/* Same frosted glass as the mobile menu, tinted deeper for smaller text.
-   The tint stays light behind the header (dark wordmark/nav) and deepens
-   where the list starts, over the bright sky. Fades in on arrival. */
-.blog-frost {
+.nav-wrap {
   position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: linear-gradient(
-    rgba(16, 16, 16, 0.12) 0,
-    rgba(16, 16, 16, 0.12) clamp(60px, 7vw, 110px),
-    rgba(16, 16, 16, 0.58) clamp(150px, 14vw, 210px),
-    rgba(16, 16, 16, 0.32) 100%
-  );
-  -webkit-backdrop-filter: blur(40px) saturate(110%);
-  backdrop-filter: blur(40px) saturate(110%);
-  animation: fade-in 1200ms ease both;
-}
-
-.blog {
-  --meta: rgba(255, 255, 255, 0.8);
-  position: relative;
-  z-index: 10;
+  /* mirrors the home footer's bottom inset */
+  inset: max(var(--edge), env(safe-area-inset-top)) 0 auto;
+  z-index: 50;
   display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  min-height: 100svh;
-  padding: calc(clamp(20px, 3.1vw, 48px) + var(--wordmark-size) + clamp(48px, 7vw, 110px))
-    var(--gutter) clamp(16px, 2.6vh, 26px);
-  text-shadow: 0 1px 24px rgba(0, 0, 0, 0.25);
-}
-
-/* Leaving (FadeOnLeave, on Blog, About and Contact): the page's layers fade back
-   to the bare backdrop before the next page appears. Animations rather
-   than transitions, since the fade-in animations pin their opacity.
-   Frosted fields fade themselves: fading an ancestor would switch off
-   their backdrop blur for the whole fade. */
-[data-leaving] .contact-scrim,
-[data-leaving] :is(.post-list, .blog-footer, .contact .panel__title, .about, .page-credit),
-[data-leaving] :is(.subscribe, .contact) :is(
-    input,
-    textarea,
-    .shiny-cta,
-    .subscribe__error,
-    .subscribe__status,
-    .contact-form__error,
-    .contact__error,
-    .contact__divider,
-    .contact__email,
-    .contact__status
-  ) {
-  animation: fade-out 600ms ease forwards;
-  /* .shiny-cta composites its animations additively, which would pin
-     opacity at 1 */
-  animation-composition: replace;
-}
-
-/* The blur thaws along with the tint, so the dune sharpens gradually */
-[data-leaving] .blog-frost {
-  animation: frost-out 600ms ease forwards;
-}
-
-@keyframes fade-out {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes frost-out {
-  to {
-    opacity: 0;
-    -webkit-backdrop-filter: blur(0) saturate(100%);
-    backdrop-filter: blur(0) saturate(100%);
-  }
-}
-
-/* Rows wait for the frost to settle before panning in */
-.blog .pan-in {
-  animation-delay: calc(600ms + var(--i, 0) * 80ms);
-}
-
-.post-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.post-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(150px, 16vw, 260px) auto;
-  align-items: baseline;
-  column-gap: clamp(24px, 4vw, 64px);
-  padding: clamp(12px, 1.5vw, 22px) 0;
-  color: var(--paper);
-  text-decoration: none;
-}
-
-.post-row__title {
-  font-size: clamp(18px, 1.5vw, 24px);
-  line-height: 1.25;
-  text-wrap: pretty;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
-  transition: text-decoration-color 200ms ease;
-}
-
-.post-row:hover .post-row__title,
-.post-row:focus-visible .post-row__title {
-  text-decoration-color: currentColor;
-}
-
-.post-row__tag,
-.post-row__date {
-  font-size: clamp(16px, 1.4vw, 22px);
-  color: var(--meta);
-  white-space: nowrap;
-  /* 25% more transparent, dot included */
-  opacity: 0.75;
-}
-
-.post-row__date {
-  text-align: right;
-}
-
-.post-row__dot {
-  display: inline-block;
-  width: 0.5em;
-  height: 0.5em;
-  margin-right: 0.45em;
-  border-radius: 50%;
-}
-
-.subscribe {
-  align-self: center;
-  width: 100%;
-  max-width: 460px;
-  margin-top: auto;
-  padding-top: clamp(48px, 7vw, 110px);
-  text-align: center;
-}
-
-.subscribe-form {
-  display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  align-items: stretch;
-  gap: 8px;
+  pointer-events: none;
 }
 
-/* Matches the contact fields */
-.subscribe-form input[type="email"] {
-  flex: 1 1 200px;
-  min-width: 0;
-  padding: 0.7em 0.85em 0.6em;
-  font: inherit;
-  font-size: 14px;
-  line-height: 1.35;
-  color: var(--paper);
-  background: rgba(20, 20, 20, 0.32);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  border-radius: 6px;
-  outline: none;
-  transition: border-color 200ms ease, background-color 200ms ease;
-}
-
-.subscribe-form input::placeholder {
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.subscribe-form input:focus {
-  border-color: rgba(255, 255, 255, 0.85);
-  background: rgba(20, 20, 20, 0.42);
-}
-
-.subscribe-form [aria-invalid="true"] {
-  border-color: #ff8a7d;
-}
-
-.subscribe-form .shiny-cta {
-  min-width: 0;
-  font-size: clamp(14px, 1.07vw, 16.5px);
-  cursor: pointer;
-}
-
-.subscribe-form .shiny-cta:disabled {
-  cursor: progress;
-  opacity: 0.8;
-}
-
-.subscribe__error {
-  flex-basis: 100%;
-  margin: 0 2px;
-  font-size: 12px;
-  line-height: 1.3;
-  color: #ffb3a8;
-}
-
-.subscribe__status {
-  margin: 0;
-  font-size: clamp(14px, 1.15vw, 18px);
-  line-height: 1.4;
-}
-
-.blog-footer {
-  margin-top: clamp(32px, 5vh, 56px);
-  font-size: 13px;
-  text-align: right;
-  color: rgba(230, 230, 230, 0.8);
-}
-
-@media (max-width: 720px) {
-  .post-row {
-    grid-template-columns: auto 1fr;
-    row-gap: 6px;
-    padding: 14px 0;
-  }
-
-  .post-row__title {
-    grid-column: 1 / -1;
-  }
-
-  .post-row__tag,
-  .post-row__date {
-    font-size: 15px;
-  }
-
-  .subscribe-form input[type="email"] {
-    font-size: 16px;
-  }
-
-  .blog-footer {
-    text-align: center;
-    font-size: 12px;
-  }
-
-
-  /* Footer sits as low as the fixed ones on Home and Contact */
-  .blog {
-    padding-bottom: 12px;
-  }
-}
-
-/* ============================================================
-   About — same frost as Blog; intro copy, then the founder block
-   (round portrait | name, role, credentials, links)
-   ============================================================ */
-.about {
-  position: relative;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  min-height: 100svh;
-  padding: calc(clamp(20px, 3.1vw, 48px) + var(--wordmark-size) + clamp(48px, 7vw, 110px))
-    var(--gutter) clamp(16px, 2.6vh, 26px);
-  text-shadow: 0 1px 24px rgba(0, 0, 0, 0.25);
-}
-
-.about .pan-in {
-  animation-delay: calc(600ms + var(--i, 0) * 80ms);
-  /* Let go once finished: an opacity animation that stays in effect makes
-     the section a backdrop root, which switches off the process cards' blur */
-  animation-fill-mode: backwards;
-}
-
-/* Left-aligned copy in a centered column, as wide as the home panel copy
-   (.panel__body's 40em, measured at the body size) */
-.about__column {
-  align-self: center;
-  width: 100%;
-  max-width: 40em;
-  font-size: clamp(17px, 1.4vw, 22px);
-}
-
-.about__section + .about__section {
-  margin-top: 2.4em;
-}
-
-.about__heading {
-  margin: 0 0 0.6em;
-  font-size: clamp(22px, 1.9vw, 30px);
-  /* PP Editorial New Ultrabold, the family's only bold cut */
-  font-weight: 800;
-  line-height: 1.15;
-}
-
-/* Stays at the bottom when the copy is shorter than the screen */
-.about .blog-footer {
-  margin-top: auto;
-  padding-top: clamp(32px, 5vh, 56px);
-}
-
-.founder {
+.nav {
+  pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: clamp(18px, 2vw, 32px);
-  margin-top: clamp(32px, 4vw, 64px);
+  gap: 14px;
+  padding: 6px 6px 6px 18px;
+  border-radius: 14px;
+  /* Glass: a light tint, a frosted backdrop, a lit rim and a soft lift.
+     Chromium swaps the frost for real refraction (LiquidGlass.jsx). */
+  background: var(--glass);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  box-shadow:
+    inset 0 0 0 1px var(--glass-rim),
+    inset 1.5px 1.5px 1px -0.5px var(--glass-hi),
+    inset -1px -1px 1px -0.5px var(--glass-lo),
+    0 4px 14px var(--glass-lift),
+    0 1px 2px var(--glass-lift);
 }
 
-.founder__photo {
-  flex: none;
-  width: clamp(166px, 12vw, 184px);
-  height: auto;
-  aspect-ratio: 1;
-  object-fit: cover;
-  object-position: 47% 50%;
-  border-radius: 50%;
+.nav[data-liquid] {
+  background: var(--glass-liquid);
+  backdrop-filter: url(#nav-glass) blur(3px) saturate(160%);
 }
 
-.founder__name {
-  margin: 0 0 0.45em;
-  font-size: clamp(17px, 1.3vw, 20px);
-  font-weight: 400;
-  line-height: 1.15;
-}
-
-.founder__pipe {
-  margin: 0 0.2em;
-}
-
-.founder__credentials {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: clamp(13px, 0.94vw, 14.5px);
-  line-height: 1.35;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.founder__credentials li + li {
-  margin-top: 0.3em;
-}
-
-.founder__credentials a {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-color: rgba(255, 255, 255, 0.4);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
-  transition: text-decoration-color 200ms ease;
-}
-
-.founder__credentials a:hover,
-.founder__credentials a:focus-visible {
-  text-decoration-color: currentColor;
-}
-
-.founder__links {
+.nav__home {
   display: flex;
-  gap: 12px;
-  margin-top: 0.8em;
-}
-
-.founder__links a {
-  display: block;
-  opacity: 0.85;
+  border-radius: 4px;
   transition: opacity 200ms ease;
 }
 
-.founder__links a:hover,
-.founder__links a:focus-visible {
+@media (hover: hover) and (pointer: fine) {
+  .nav__home:hover {
+    opacity: 0.6;
+  }
+}
+
+.nav__home:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.nav__mark {
+  width: 22px;
+  height: 22px;
+}
+
+.nav__links {
+  position: relative;
+  display: flex;
+  gap: 2px;
+}
+
+.nav__tab {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 44px;
+  width: var(--w);
+  translate: var(--x) 0;
+  border-radius: 10px;
+  background: var(--tab);
+  box-shadow: 0 1px 2px var(--tab-shadow);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.nav__tab[data-visible="true"] {
   opacity: 1;
 }
 
-.founder__links img {
-  display: block;
+.nav__tab[data-slide="true"] {
+  transition:
+    translate 300ms var(--ease-out),
+    width 300ms var(--ease-out),
+    opacity 200ms ease;
 }
 
-@media (max-width: 720px) {
-  .founder {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 20px;
-  }
+.nav__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-family: var(--font-sans);
+  font-size: 15.75px;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  color: var(--link);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color 200ms ease,
+    background-color 200ms ease;
+}
 
-  .founder__photo {
-    width: 96px;
-  }
+/* Over the home screen's ocean: a clearer, cooler glass and white text.
+   Everything eases back as the page scrolls onto paper. */
+.nav {
+  transition:
+    background-color 300ms ease,
+    box-shadow 300ms ease;
+}
 
-  /* Same footer height as Blog */
-  .about {
-    padding-bottom: 12px;
+.nav[data-tone="ocean"] {
+  --glass-rim: rgba(255, 255, 255, 0.22);
+  --glass-hi: rgba(255, 255, 255, 0.45);
+  --glass-lo: rgba(255, 255, 255, 0.18);
+  --glass-lift: rgba(10, 30, 45, 0.1);
+  --link: rgba(255, 255, 255, 0.86);
+  --link-hover: rgba(255, 255, 255, 0.14);
+  --glass: rgba(255, 255, 255, 0.12);
+  --glass-liquid: rgba(255, 255, 255, 0.1);
+}
+
+.nav[data-tone="ocean"] .nav__link:hover,
+.nav[data-tone="ocean"] .nav__link[aria-current="page"] {
+  color: #fff;
+}
+
+/* Notification-style dot, up and to the right of the label */
+.nav__label {
+  position: relative;
+}
+
+.nav__dot {
+  position: absolute;
+  top: -3px;
+  right: -7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--heart);
+  animation: nav-dot-in 300ms ease both;
+}
+
+@keyframes nav-dot-in {
+  from {
+    opacity: 0;
+    scale: 0.4;
   }
+}
+
+.nav__link[aria-current="page"] {
+  color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav__link:not([aria-current="page"]):hover {
+    background: var(--link-hover);
+    color: var(--ink);
+  }
+}
+
+.nav__link:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 /* ============================================================
-   Process sequence (ProcessSequence.jsx) — sticky scrollytelling
-   under Approach. Copy rail left, a 600×600 stage right that scales
-   to fit; one scene per step, scrubbed by scroll. Frosted cards,
-   white serif, mono labels. Everything is scoped to .process.
+   Home: opening screen, then the essay
    ============================================================ */
-.process {
-  /* A little wider than the text column, never past the gutters */
-  --ps-w: min(100% + 12vw, 1040px, 100vw - var(--gutter) * 2);
-  --ps-paper: rgba(22, 22, 22, 0.58);
-  --ink: #f3f2ef;
-  --on-ink: #121212;
-  --muted: rgba(243, 242, 239, 0.62);
-  --rule: rgba(243, 242, 239, 0.22);
-  /* Brand-mark colors: orange accent, blue for done, red (lifted a touch
-     to read on the dark cards) for out-of-policy values */
-  --accent: #eb9e2b;
-  --accent-tint: rgba(235, 158, 43, 0.22);
-  --ok: #4a9dbf;
-  --ok-tint: rgba(59, 134, 164, 0.28);
-  --neg: #f0574d;
-  --shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.65);
-  --f-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+/* Scroll snaps between the opening screen and the top of the essay. The
+   essay is one snap area taller than the screen, so within it scrolling is
+   free. */
+html:has(.hero) {
+  scroll-snap-type: y mandatory;
+  /* the nav's About link glides down to the essay */
+  scroll-behavior: smooth;
+}
 
+@media (prefers-reduced-motion: reduce) {
+  html:has(.hero) {
+    scroll-behavior: auto;
+  }
+}
+
+.hero {
   position: relative;
-  /* Centered on the text column (and so on the screen) */
-  width: var(--ps-w);
-  margin: 2em calc(50% - var(--ps-w) / 2);
-  height: 420vh;
-  font-size: 16px;
-  line-height: 1.5;
-  color: var(--ink);
-  text-shadow: none;
-}
-
-.process .mono {
-  font-family: var(--f-mono);
-}
-
-.process .sticky {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(24px, 3vw, 44px);
-  align-items: center;
-}
-
-.process .copy {
-  display: grid;
-  gap: 36px;
-  min-width: 0;
-}
-
-.process .steps {
-  display: grid;
-}
-
-.process .step {
-  grid-area: 1 / 1;
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.45s ease, transform 0.45s ease;
-  visibility: hidden;
-}
-
-.process .step.on {
-  opacity: 1;
-  transform: none;
-  visibility: visible;
-}
-
-.process .count {
-  font-family: var(--f-mono);
-  font-size: 13px;
-  letter-spacing: 0.06em;
-  color: var(--muted);
+  isolation: isolate;
+  min-height: 100svh;
   display: flex;
-  gap: 6px;
-  align-items: baseline;
+  flex-direction: column;
+  scroll-snap-align: start;
 }
 
-.process .count b {
-  color: var(--accent);
+/* Ocean behind the opening screen (Ocean.jsx), fixed to the viewport and
+   faded out on scroll. A still frame of it shows until the water draws,
+   and stays for browsers without WebGL. */
+.ocean-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #10304b url("/ocean-still.jpg") center / cover no-repeat;
+}
+
+.ocean {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Name above the tagline, centered, in white over the video */
+.hero__center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  /* clear the nav above and the animation row below */
+  padding: calc(var(--edge) + var(--bar-h)) var(--gutter) 0;
+  color: #fff;
+  text-align: center;
+  /* a soft shadow keeps the white legible over bright frames */
+  text-shadow: 0 1px 16px rgba(0, 0, 0, 0.25);
+}
+
+.hero__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(15px, 1.3vw, 19px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+.hero__tagline {
+  /* a narrow measure, like harborcompute.ai's hero, so it sets as a
+     compact block */
+  max-width: 17em;
+  font-family: var(--font-sans);
+  font-size: clamp(22px, 2.4vw, 34px);
   font-weight: 500;
-}
-
-.process .step h3 {
-  font-size: clamp(26px, 2.5vw, 36px);
-  line-height: 1.04;
-  letter-spacing: -0.01em;
-  /* PP Editorial New Ultrabold, like the section headings */
-  font-weight: 800;
-  margin: 12px 0 14px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
-.process .step p {
-  margin: 0;
-  max-width: 46ch;
-  font-size: 18px;
-  line-height: 1.4;
-  color: var(--ink);
+.hero__bar {
+  margin-top: auto;
 }
 
-.process .step p + p {
-  margin-top: 10px;
-  color: var(--muted);
-  font-size: 16px;
-}
-
-.process .rail {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  max-width: 380px;
-}
-
-.process .rail button {
-  all: unset;
-  cursor: pointer;
-  display: grid;
-  gap: 8px;
-  font-family: var(--f-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  padding-block: 6px;
-  border-radius: 4px;
-}
-
-.process .rail button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
-}
-
-.process .rail button.on {
-  color: var(--ink);
-}
-
-.process .track {
-  height: 2px;
-  background: var(--rule);
-  position: relative;
-  overflow: hidden;
-}
-
-.process .fill {
-  position: absolute;
-  inset: 0;
-  background: var(--ink);
-  transform-origin: left;
-  transform: scaleX(0);
-}
-
-.process .figure {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-width: 0;
-}
-
-/* The diagram sits in a thin-ruled panel, square cornered (after
-   overstandlabs.com); the caption stays outside, underneath */
-.process .ps-box {
-  position: relative;
+.essay {
   width: 100%;
-  height: min(72vh, 560px);
-  height: min(72svh, 560px);
-  border: 1px solid var(--rule);
-  background: rgba(255, 255, 255, 0.04);
-  overflow: hidden;
-}
-
-.process .ps-stage {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 600px;
-  height: 600px;
-  transform: translate(-50%, -50%) scale(var(--s, 1));
-  transform-origin: center;
-}
-
-.process .caption {
-  font-family: var(--f-mono);
-  font-size: 12px;
-  color: var(--muted);
-  text-align: center;
-  min-height: 1.5em;
-  transition: opacity 0.3s;
-}
-
-.process .scene {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.45s ease, visibility 0.45s;
-}
-
-.process .scene.on {
-  opacity: 1;
-  visibility: visible;
-}
-
-.process .scene svg {
-  position: absolute;
-  inset: 0;
-  width: 600px;
-  height: 600px;
-  overflow: visible;
-}
-
-/* Lines draw in by animating the dash offset from 1 to 0 */
-.process :is(.w1, .ps-frame, .ps-spine, .ps-links line) {
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: 1;
-}
-
-.process :is(.ps-ports, .ps-packets) circle {
-  opacity: 0;
-}
-
-/* cards */
-.process :is(.card, .chip, .node.on, .approve) {
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-}
-
-.process .card {
-  position: absolute;
-  box-sizing: border-box;
-  background: var(--ps-paper);
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  padding: 12px 14px;
-  box-shadow: var(--shadow);
-  font-size: 14.5px;
-  line-height: 1.35;
-}
-
-.process .k {
-  font-family: var(--f-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.process .rows {
-  display: grid;
-  gap: 3px;
-  font-family: var(--f-mono);
-  font-size: 11.5px;
-}
-
-.process .rows > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.process .rows .lab {
-  color: var(--muted);
-}
-
-.process .neg {
-  color: var(--neg);
-}
-
-.process .quote {
-  font-size: 15.5px;
-  line-height: 1.45;
-}
-
-.process .hl {
-  background-image: linear-gradient(var(--accent-tint), var(--accent-tint));
-  background-repeat: no-repeat;
-  background-size: calc(var(--h, 0) * 100%) 100%;
-  border-radius: 3px;
-  padding: 0 2px;
-  margin: 0 -1px;
+  max-width: calc(640px + 2 * var(--gutter));
+  margin: 0 auto;
+  /* padding puts the snapped title just below the nav */
+  padding: 136px var(--gutter) clamp(100px, 16vh, 160px);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.6;
+  letter-spacing: -0.005em;
   color: var(--ink);
-  transition: color 0.2s;
 }
 
-.process .hl.lit {
-  color: var(--accent);
+/* The essay plus the closing row: one snap area. Its margin is space before
+   the snap point. */
+.essay-wrap {
+  /* flow-root keeps the closing row's bottom margin inside this snap area;
+     if it collapsed out, the last pixels of the page would belong to no
+     snap area and scrolling to the end would snap back to the essay's top */
+  display: flow-root;
+  margin-top: clamp(0px, 10vh, 100px);
+  scroll-snap-align: start;
 }
 
-.process .src {
-  will-change: transform, opacity;
+.essay__head {
+  margin-bottom: 56px;
 }
 
-.process .chip {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--rule);
-  border-radius: 16px;
-  background: var(--ps-paper);
-  font-family: var(--f-mono);
-  font-size: 11.5px;
-  color: var(--ink);
-  opacity: 0;
-  width: 138px;
-  box-sizing: border-box;
-}
-
-.process .chip i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-  flex: none;
-}
-
-.process .entity {
-  padding: 18px 18px 14px;
-  border-color: var(--ink);
-}
-
-.process .entity .top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-family: var(--f-mono);
-  font-size: 11px;
-  color: var(--muted);
-  letter-spacing: 0.06em;
-}
-
-.process .pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 22px;
-  padding: 0 9px;
-  border-radius: 11px;
-  font-family: var(--f-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-}
-
-.process .pill.blue {
-  background: var(--accent-tint);
-  color: var(--accent);
-}
-
-.process .entity .name {
-  font-size: 27px;
-  letter-spacing: -0.015em;
-  margin: 6px 0 10px;
-}
-
-.process .fields {
-  display: grid;
-}
-
-.process .field {
-  display: grid;
-  grid-template-columns: 118px 62px minmax(0, 1fr);
-  gap: 10px;
-  align-items: baseline;
-  padding: 8px 0;
-  border-top: 1px solid var(--rule);
-}
-
-.process .field .f {
-  font-family: var(--f-mono);
-  font-size: 11px;
-  color: var(--muted);
-}
-
-.process .field .v {
-  font-family: var(--f-mono);
-  font-size: 13px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-.process .field .p {
-  font-size: 13.5px;
-  color: var(--muted);
-  line-height: 1.35;
-}
-
-.process .foot {
-  margin-top: 4px;
-  padding-top: 9px;
-  border-top: 1px solid var(--rule);
-  font-family: var(--f-mono);
-  font-size: 10.5px;
-  color: var(--muted);
-  letter-spacing: 0.03em;
-}
-
-/* scene 2 */
-.process .node {
-  position: absolute;
-  width: 122px;
-  box-sizing: border-box;
-  transform: translate(-50%, -50%);
-  padding: 8px 10px;
-  border: 1px dashed var(--rule);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--muted);
-  transition: background 0.3s, border-color 0.3s, color 0.3s, box-shadow 0.3s;
-  opacity: 0;
-}
-
-.process .node .n {
-  font-size: 15px;
-  line-height: 1.15;
-}
-
-.process .node .t {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  margin-top: 3px;
-  line-height: 1.2;
-}
-
-.process .node.on {
-  border-style: solid;
-  border-color: var(--ink);
-  background: var(--ps-paper);
-  color: var(--ink);
-  box-shadow: var(--shadow);
-}
-
-.process .node.on .t {
-  color: var(--accent);
-}
-
-/* "without APIs" turns into "custom connector" once the link is live */
-.process .node .t-on,
-.process .node.on .t-off {
-  display: none;
-}
-
-.process .node.on .t-on {
-  display: inline;
-}
-
-.process .envlabel {
-  position: absolute;
-  left: 218px;
-  top: 174px;
-  font-family: var(--f-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
-  color: var(--accent);
-  opacity: 0;
-}
-
-.process .hub {
-  position: absolute;
-  left: 268px;
-  top: 198px;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--on-ink);
-  display: grid;
-  place-items: center;
-  font-size: 16px;
-  letter-spacing: 0.01em;
-  opacity: 0;
-}
-
-.process .tools {
-  position: absolute;
-  left: 220px;
-  top: 282px;
-  width: 160px;
-  display: grid;
-  gap: 4px;
-  font-family: var(--f-mono);
-  font-size: 11px;
-}
-
-.process .tools div {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  height: 20px;
-  opacity: 0;
-}
-
-.process .tools div::before {
-  content: "";
-  width: 5px;
-  height: 5px;
-  background: var(--accent);
-  flex: none;
-}
-
-.process .tools .replay {
-  margin-top: 8px;
-  font-size: 10px;
-  color: var(--muted);
-  height: auto;
-  line-height: 1.3;
-}
-
-.process .tools .replay::before {
-  display: none;
-}
-
-/* scene 3 */
-.process .ps-insight {
-  left: 30px;
-  top: 22px;
-  width: 540px;
-  padding: 16px 18px;
-  border-color: var(--ink);
-}
-
-.process .ps-insight h4 {
-  margin: 2px 0 12px;
-  font-size: 21px;
-  line-height: 1.25;
+.essay__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(30px, 3vw, 38px);
   font-weight: 400;
+  line-height: 1.15;
   letter-spacing: -0.005em;
 }
 
-.process .ev {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.process .ev span {
-  font-family: var(--f-mono);
-  font-size: 10.5px;
-  padding: 3px 8px;
-  border: 1px solid var(--rule);
-  border-radius: 4px;
-  color: var(--muted);
-  opacity: 0;
-}
-
-.process .rec {
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--rule);
-  display: flex;
-  gap: 10px;
-  align-items: baseline;
-  font-size: 16px;
-  opacity: 0;
-}
-
-.process .rec .mono {
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
-.process .act {
-  left: 62px;
-  width: 508px;
-  height: 60px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 0 14px 0 16px;
-  opacity: 0;
-}
-
-.process .act .tt,
-.process .approve .tt {
-  font-size: 16.5px;
-  line-height: 1.25;
-}
-
-.process .act .dd {
-  font-size: 13.5px;
-  color: var(--muted);
-  line-height: 1.3;
-}
-
-.process .status {
-  min-width: 104px;
-  justify-content: center;
-  border: 1px solid var(--rule);
-  color: var(--muted);
-  transition: background 0.3s, color 0.3s, border-color 0.3s;
-}
-
-/* The script only toggles .ready/.done; the label follows */
-.process .status::after {
-  content: "Queued";
-}
-
-.process .status.ready {
-  background: var(--accent-tint);
-  color: var(--accent);
-  border-color: transparent;
-}
-
-.process .status.ready::after {
-  content: "Ready";
-}
-
-.process .status.done {
-  background: var(--ok-tint);
-  color: var(--ok);
-  border-color: transparent;
-}
-
-.process .status.done::after {
-  content: "✓ " attr(data-done);
-}
-
-.process .approve {
-  position: absolute;
-  left: 62px;
-  top: 472px;
-  width: 508px;
-  height: 58px;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 16px;
-  border: 1.5px solid var(--ok);
-  border-radius: 10px;
-  color: var(--ok);
-  background: var(--ps-paper);
-  opacity: 0;
-}
-
-.process .approve .tick {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--ok);
-  color: var(--on-ink);
-  display: grid;
-  place-items: center;
+.essay__byline {
+  margin-top: 14px;
   font-size: 14px;
-  flex: none;
+  color: var(--muted);
 }
 
-.process .approve .tt {
+.essay p + p {
+  margin-top: 1.3em;
+}
+
+.essay h3 {
+  margin: 64px 0 22px;
+  font-family: var(--font-serif);
+  font-size: clamp(23px, 2vw, 27px);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.essay section:first-of-type h3 {
+  margin-top: 0;
+}
+
+.essay__list {
+  margin: 1.1em 0 0;
+  padding-left: 1.4em;
+}
+
+.essay__list li + li {
+  margin-top: 0.35em;
+}
+
+.essay__list li::marker {
+  color: var(--muted);
+}
+
+/* Footnote markers in the text */
+.essay__ref {
+  font-size: 0.68em;
+  line-height: 0;
+  margin-left: 0.1em;
+}
+
+.essay__ref a {
+  text-decoration: none;
+  color: var(--muted);
+}
+
+.essay__ref a:hover {
   color: var(--ink);
 }
 
-.process .approve .dd {
-  font-family: var(--f-mono);
-  font-size: 10.5px;
+.essay__follow {
+  margin-top: 56px;
+}
+
+.essay__follow a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* Footnotes: small, below a short rule */
+.essay__notes {
+  margin: 72px 0 0;
+  padding: 24px 0 0 1.4em;
+  border-top: 1px solid rgba(12, 13, 11, 0.12);
+  max-width: 100%;
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--muted);
 }
 
-/* narrow: stack copy over figure inside the sticky frame */
-@media (max-width: 860px) {
-  .process .sticky {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-    align-items: stretch;
-    gap: 12px;
-    padding-block: 20px 12px;
-    box-sizing: border-box;
-  }
-
-  .process .copy {
-    gap: 14px;
-  }
-
-  .process .step h3 {
-    font-size: 24px;
-    margin: 8px 0;
-  }
-
-  .process .step p {
-    font-size: 15px;
-  }
-
-  .process .step p + p {
-    display: none;
-  }
-
-  .process .figure {
-    height: 100%;
-    min-height: 0;
-    justify-content: center;
-  }
-
-  /* Square like the diagram, so the panel hugs it instead of filling
-     the leftover height */
-  .process .ps-box {
-    flex: none;
-    height: auto;
-    aspect-ratio: 1;
-  }
-
-  .process .rail {
-    max-width: none;
-  }
+.essay__notes li + li {
+  margin-top: 0.5em;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .process :is(.step, .scene, .node, .status, .hl) {
-    transition: none;
-  }
+.essay__notes a {
+  text-decoration: none;
+}
+
+.essay__notes a:hover {
+  color: var(--ink);
+}
+
+/* footnote jumps land clear of the fixed nav */
+.essay__ref,
+.essay__notes li {
+  scroll-margin-top: 120px;
 }
 
 /* ============================================================
-   Chevron — points down until the last panel, then flips up
+   Placeholder pages
    ============================================================ */
-.panel-chevron {
-  position: fixed;
-  left: 50%;
-  bottom: clamp(12px, 2.2vh, 22px);
-  z-index: 15;
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 44px;
-  margin-left: -32px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: rgba(200, 200, 200, 0.75);
-  cursor: pointer;
-  transition: color 200ms ease;
-}
-
-.panel-chevron:hover {
-  color: rgba(255, 255, 255, 0.95);
-}
-
-.panel-chevron svg {
-  width: 36px;
-  height: auto;
-  transition: transform 600ms var(--ease);
-}
-
-.panel-chevron[data-up="true"] svg {
-  transform: rotate(180deg);
-}
-
-.panel-chevron:focus-visible {
-  outline: 1px solid rgba(255, 255, 255, 0.7);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-
-/* ============================================================
-   End-of-page footer
-   ============================================================ */
-/* Shared copy (SiteCredit): the love line over the copyright */
-.credit__line {
-  display: block;
-}
-
-.credit__copyright {
-  margin-top: 0.3em;
-  opacity: 0.8;
-}
-
-/* Contact and Coming soon: pinned to the bottom-right of the page,
-   matching the Blog/About footer */
-.page {
-  position: relative;
-}
-
-.page-credit {
-  position: absolute;
-  right: var(--gutter);
-  bottom: clamp(16px, 2.6vh, 26px);
-  z-index: 10;
-  font-size: 13px;
-  text-align: right;
-  color: rgba(230, 230, 230, 0.8);
-  text-shadow: 0 1px 24px rgba(0, 0, 0, 0.25);
-}
-
-.panel-footer {
-  position: fixed;
-  right: var(--gutter);
-  bottom: clamp(16px, 2.6vh, 26px);
-  z-index: 15;
-  font-size: 13px;
-  text-align: right;
-  color: rgba(230, 230, 230, 0.8);
-
-  opacity: 0;
-  transform: translateY(6px);
-  visibility: hidden;
-  transition: opacity var(--fade) ease, transform var(--fade) var(--ease),
-    visibility 0s linear var(--fade);
-}
-
-.panel-footer[data-active="true"] {
-  opacity: 1;
-  transform: translateY(0);
-  visibility: visible;
-  transition: opacity var(--fade) ease, transform var(--fade) var(--ease),
-    visibility 0s;
-}
-
-/* ============================================================
-   Shiny CTA — adapted from Hyperiux "Shiny Button"
-   ============================================================ */
-@property --gradient-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@property --gradient-angle-offset {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@property --gradient-percent {
-  syntax: "<percentage>";
-  initial-value: 5%;
-  inherits: false;
-}
-
-@property --gradient-shine {
-  syntax: "<color>";
-  initial-value: white;
-  inherits: false;
-}
-
-.shiny-cta {
-  --cta-bg: var(--red);
-  --cta-bg-subtle: #d75a4e;
-  --cta-fg: #ffffff;
-  --cta-highlight: #ffb3a8;
-  --cta-highlight-subtle: #ffe2dc;
-  --animation: gradient-angle linear infinite;
-  --duration: 3s;
-  --shadow-size: 2px;
-  --transition: 800ms cubic-bezier(0.25, 1, 0.5, 1);
-
-  isolation: isolate;
-  position: relative;
-  overflow: hidden;
-  display: inline-flex;
+.placeholder {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-width: 8.6em;
-  padding: 0.55em 1.6em 0.37em;
-  font-size: clamp(20px, 1.7vw, 26px);
+  gap: 12px;
+  padding: 120px var(--gutter) 48px;
+  text-align: center;
+}
+
+.placeholder__title {
+  margin: 0;
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.placeholder__body {
+  font-size: 17px;
+  color: var(--muted);
+}
+
+/* ============================================================
+   Home footer: brand · matrix · bridge · economics · copyright
+   The four side items share one muted gray so they read as one set.
+   ============================================================ */
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: var(--bar-h);
+  margin-bottom: max(var(--edge), env(safe-area-inset-bottom));
+  padding: 0 var(--gutter);
   line-height: 1.2;
-  color: var(--cta-fg);
-  text-decoration: none;
-  text-shadow: none;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  outline-offset: 4px;
-  background: linear-gradient(var(--cta-bg), var(--cta-bg)) padding-box,
-    conic-gradient(
-        from calc(var(--gradient-angle) - var(--gradient-angle-offset)),
-        transparent,
-        var(--cta-highlight) var(--gradient-percent),
-        var(--gradient-shine) calc(var(--gradient-percent) * 2),
-        var(--cta-highlight) calc(var(--gradient-percent) * 3),
-        transparent calc(var(--gradient-percent) * 4)
-      )
-      border-box;
-  box-shadow: inset 0 0 0 1px var(--cta-bg-subtle),
-    0 6px 24px rgba(0, 0, 0, 0.25);
-  transition: var(--transition);
-  transition-property: --gradient-angle-offset, --gradient-percent,
-    --gradient-shine;
 }
 
-.shiny-cta::before,
-.shiny-cta::after,
-.shiny-cta span::before {
-  content: "";
-  pointer-events: none;
+/* Opening screen: the animations, centered under the pill, in white over
+   the ocean (still solid colors, so overlapping marks never stack) */
+.footer--hero {
+  --aside: #eef3f6;
+  --aside-line: #ffffff;
+  --aside-axis: #c3d3dc;
+  --aside-faint: #9bb4c3;
+  justify-content: center;
+}
+
+/* After the essay: name and tagline left, copyright right */
+.footer--end {
+  justify-content: space-between;
+}
+
+.footer__brand {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.footer__middle {
+  flex: none;
+  width: var(--nav-w, 420px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.footer__name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 16.5px;
+  line-height: 1;
+}
+
+.footer__tagline {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  letter-spacing: -0.005em;
+  color: var(--muted);
+}
+
+.footer__aside {
+  flex: none;
+  color: var(--aside);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* ASCII bridge with the text line overlaid on its middle */
+.bridge {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.bridge__art {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 5.6px;
+  line-height: 5.6px;
+  letter-spacing: 0;
+}
+
+.bridge__art [data-state] {
+  transition: opacity 900ms ease;
+}
+
+.bridge__art [data-state="off"] {
+  opacity: 0;
+}
+
+.bridge__art [data-state="flicker"] {
+  opacity: 0.55;
+  transition: none;
+}
+
+.bridge__text {
   position: absolute;
-  inset-inline-start: 50%;
-  inset-block-start: 50%;
-  translate: -50% -50%;
-  z-index: -1;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: pre;
 }
 
-.shiny-cta:active {
-  translate: 0 1px;
+.bridge__char {
+  position: relative;
+  display: inline-block;
 }
 
-/* Dot speckle */
-.shiny-cta::before {
-  --size: calc(100% - var(--shadow-size) * 3);
-  --position: 2px;
-  --space: calc(var(--position) * 2);
-  width: var(--size);
-  height: var(--size);
-  background: radial-gradient(
-      circle at var(--position) var(--position),
-      white calc(var(--position) / 4),
-      transparent 0
-    )
-    padding-box;
-  background-size: var(--space) var(--space);
-  background-repeat: space;
-  mask-image: conic-gradient(
-    from calc(var(--gradient-angle) + 45deg),
-    black,
-    transparent 10% 90%,
-    black
-  );
-  border-radius: inherit;
-  opacity: 0.4;
+.bridge__final {
+  transition: opacity 900ms ease;
 }
 
-/* Inner sheen */
-.shiny-cta::after {
-  --animation: shimmer linear infinite;
-  width: 100%;
-  aspect-ratio: 1;
-  background: linear-gradient(
-    -50deg,
-    transparent,
-    var(--cta-highlight),
-    transparent
-  );
-  mask-image: radial-gradient(circle at bottom, transparent 40%, black);
+/* The heart comes from a fallback font and runs small next to Editorial */
+.bridge__char[data-heart] .bridge__final {
+  color: var(--heart);
+  display: inline-block;
+  font-size: 1.3em;
+  line-height: 0;
+  translate: 0 -0.03em;
+}
+
+.bridge__char[data-state="off"] .bridge__final,
+.bridge__char[data-state="flicker"] .bridge__final {
+  opacity: 0;
+  transition-duration: 500ms;
+}
+
+.bridge__noise {
+  position: absolute;
+  inset: 0 -0.3em;
+  text-align: center;
   opacity: 0.6;
 }
 
-.shiny-cta span {
-  z-index: 1;
+/* Plots (matrix, economics): plain axes and marks in the side gray */
+.plot {
+  width: 76px;
+  height: 47.5px;
+  overflow: visible;
 }
 
-/* Hover glow */
-.shiny-cta span::before {
-  --size: calc(100% + 1rem);
-  width: var(--size);
-  height: var(--size);
-  box-shadow: inset 0 -1ex 2rem 4px var(--cta-highlight);
-  opacity: 0;
-  transition: opacity var(--transition);
-  animation: calc(var(--duration) * 1.5) breathe linear infinite;
+.plot line,
+.plot path,
+.plot polyline {
+  fill: none;
+  stroke: var(--aside-line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.shiny-cta,
-.shiny-cta::before,
-.shiny-cta::after {
-  animation: var(--animation) var(--duration),
-    var(--animation) calc(var(--duration) / 0.4) reverse paused;
-  animation-composition: add;
+.plot .plot__axes line {
+  stroke: var(--aside-axis);
 }
 
-.shiny-cta:is(:hover, :focus-visible) {
-  --gradient-percent: 20%;
-  --gradient-angle-offset: 95deg;
-  --gradient-shine: var(--cta-highlight-subtle);
+.plot__num {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  text-anchor: middle;
+  fill: var(--aside);
 }
 
-.shiny-cta:is(:hover, :focus-visible),
-.shiny-cta:is(:hover, :focus-visible)::before,
-.shiny-cta:is(:hover, :focus-visible)::after {
+.plot .plot__cut {
+  stroke-dasharray: 2 2;
+}
+
+.plot__dot {
+  fill: var(--aside);
+}
+
+.plot__dot--dims {
+  fill: color-mix(in srgb, var(--aside-faint) var(--dim, 0%), var(--aside));
+}
+
+.plot .plot__bold line,
+.plot .plot__bold polyline,
+.plot line.plot__bold,
+.plot path.plot__bold {
+  stroke-width: 1.5;
+}
+
+/* Copyright: two bars close in to a blinking cursor, then open again */
+.copyright {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 11px;
+  height: 15px;
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.copyright__text {
+  padding-top: 1px;
+  clip-path: inset(0 0 0 0);
+  animation: copyright-text var(--cycle, 18.9s) var(--offset, 0s) infinite paused;
+}
+
+/* Each bar rides in a half-width box; sliding that box by its own width
+   carries the bar to the center */
+.copyright__bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  display: flex;
+  animation: copyright-half var(--cycle, 18.9s) var(--offset, 0s) infinite paused;
+}
+
+.copyright__bar--l {
+  left: 0;
+}
+
+.copyright__bar--r {
+  right: 0;
+  justify-content: flex-end;
+  animation-name: copyright-half-r;
+}
+
+.copyright__bar i {
+  width: 3px;
+  background: currentColor;
+  animation: copyright-blink var(--cycle, 18.9s) var(--offset, 0s) infinite paused;
+}
+
+.copyright[data-running] .copyright__text,
+.copyright[data-running] .copyright__bar,
+.copyright[data-running] .copyright__bar i {
   animation-play-state: running;
 }
 
-.shiny-cta:is(:hover, :focus-visible) span::before {
-  opacity: 1;
+/* Timeline (one shared cycle, so it ends with the other footer loops):
+   open 0–58%, flicker 58–64%, close 64–68%, cursor blinks 68–89%,
+   reopen 89–97% */
+@keyframes copyright-half {
+  0%, 64% { translate: 0; animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0); }
+  68%, 89% { translate: calc(100% - 1.5px); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  97%, 100% { translate: 0; }
 }
 
-@keyframes gradient-angle {
-  to {
-    --gradient-angle: 360deg;
-  }
+@keyframes copyright-half-r {
+  0%, 64% { translate: 0; animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0); }
+  68%, 89% { translate: calc(-100% + 1.5px); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  97%, 100% { translate: 0; }
 }
 
-@keyframes shimmer {
-  to {
-    rotate: 360deg;
-  }
+@keyframes copyright-text {
+  0%, 64% { clip-path: inset(0 0 0 0); animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0); }
+  68%, 89% { clip-path: inset(0 50% 0 50%); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  97%, 100% { clip-path: inset(0 0 0 0); }
 }
 
-@keyframes breathe {
-  from,
-  to {
-    scale: 1;
-  }
-  50% {
-    scale: 1.2;
-  }
+@keyframes copyright-blink {
+  0%, 58% { opacity: 1; }
+  60% { opacity: 0.45; }
+  62% { opacity: 0.12; }
+  64%, 70% { opacity: 1; }
+  72.5%, 75% { opacity: 0.1; }
+  77.5%, 80% { opacity: 1; }
+  82.5%, 85% { opacity: 0.1; }
+  87.5%, 100% { opacity: 1; }
 }
 
-/* ============================================================
-   Small screens
-   ============================================================ */
-@media (max-width: 720px) {
-  .site-nav {
-    display: none;
-  }
-
-  /* No nav to share a baseline with; center against the hamburger */
-  .wordmark {
-    align-self: center;
-  }
-
-  .menu-toggle {
-    display: block;
-  }
-
-  .menu-overlay {
-    display: grid;
-  }
-
-  .br-wide {
-    display: none;
-  }
-
-  .contact-form {
-    grid-template-columns: 1fr;
-  }
-
-  /* 16px+ keeps iOS from zooming into focused fields */
-  .contact-form input,
-  .contact-form textarea {
-    font-size: 16px;
-  }
-
-  .backdrop__image {
-    object-position: 62% 50%;
-  }
-
-  /* Stack the footer under the chevron so they never collide */
-  .panel-chevron {
-    bottom: 48px;
-  }
-
-  .page-credit {
-    left: 0;
-    right: 0;
-    bottom: 12px;
-    text-align: center;
-    font-size: 12px;
-  }
-
-  .panel-footer {
-    left: 0;
-    right: 0;
-    bottom: 12px;
-    text-align: center;
-    font-size: 12px;
-  }
-
-  :root {
-    --copy-bottom: 104px;
-  }
-}
-
-/* Short viewports (small phones, landscape): tighten so copy clears the header */
-@media (max-height: 700px) {
-  :root {
-    --copy-bottom: clamp(72px, 13vh, 104px);
-  }
-
-  .panel__title {
-    font-size: clamp(22px, 2.2vw, 32px);
-  }
-
-  .panel__body {
-    font-size: clamp(15px, 1.25vw, 19px);
-    margin-bottom: 1em;
-  }
-
-  .panel__cta {
-    margin-top: 20px;
-  }
-}
-
-@media (max-height: 500px) and (orientation: landscape) {
-  .site-header {
-    padding-top: 14px;
-  }
-
-  :root {
-    --wordmark-size: 20.2px;
-  }
-
-  .panel__title {
-    font-size: 20px;
-    margin-bottom: 0.4em;
-  }
-
-  .panel__body {
-    font-size: 14px;
-    line-height: 1.35;
-    margin-bottom: 0.7em;
-  }
-
-  .panel__cta {
-    margin-top: 14px;
-  }
-
-  .shiny-cta {
-    font-size: 18px;
-  }
-
-  :root {
-    --copy-bottom: 56px;
-  }
-
-  .panel-chevron {
-    bottom: 6px;
-  }
-
-  .panel-footer {
-    left: auto;
-    right: var(--gutter);
-    bottom: clamp(16px, 2.6vh, 26px);
-    text-align: right;
-  }
-}
-
-/* ============================================================
-   Reduced motion — keep the fades, drop the movement
-   ============================================================ */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+  .copyright__text,
+  .copyright__bar,
+  .copyright__bar i {
+    animation: none;
+  }
+}
+
+/* Phones: the closing row stacks. (The hero's animation group stays
+   centered even when the pill is wider than the padded content, since a
+   centered flex item overflows evenly into the side padding.) */
+@media (max-width: 560px) {
+  .footer--end {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 14px;
+    padding-block: 8px;
+  }
+}
+
+/* Phones: five links have to fit, so the pill tightens in steps */
+@media (max-width: 720px) {
+  .nav {
+    gap: 8px;
+    padding-left: 14px;
   }
 
-  .panel__content,
-  .panel__content[data-active="true"],
-  .menu-overlay__link,
-  .panel-footer,
-  .panel-footer[data-active="true"] {
-    transform: none;
+  .nav__link {
+    padding: 0 10px;
+    font-size: 14.5px;
+  }
+}
+
+@media (max-width: 430px) {
+  .nav {
+    gap: 6px;
+    padding: 5px 5px 5px 11px;
   }
 
-  .contact-pan,
-  .pan-in {
-    animation-name: fade-in;
+  .nav__mark {
+    width: 20px;
+    height: 20px;
   }
 
-  .shiny-cta,
-  .shiny-cta::before,
-  .shiny-cta::after,
-  .shiny-cta span::before {
-    animation: none !important;
-    transition: none;
+  .nav__links {
+    gap: 0;
+  }
+
+  .nav__link {
+    padding: 0 7px;
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 385px) {
+  .nav {
+    padding-left: 10px;
+  }
+
+  .nav__link {
+    padding: 0 5.5px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 345px) {
+  .nav {
+    gap: 4px;
+    padding-left: 9px;
+  }
+
+  .nav__mark {
+    width: 18px;
+    height: 18px;
+  }
+
+  .nav__link {
+    padding: 0 4px;
+    font-size: 12px;
   }
 }
