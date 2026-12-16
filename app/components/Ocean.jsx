@@ -150,7 +150,10 @@ export default function Ocean() {
       prev = new Float32Array(sw * sh);
       cur = new Float32Array(sw * sh);
       gl.uniform2f(uTexel, 1 / sw, 1 / sh);
+      upload();
     };
+    const upload = () =>
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, sw, sh, 0, gl.RED, gl.FLOAT, cur);
     const step = () => {
       for (let y = 1; y < sh - 1; y++)
         for (let x = 1; x < sw - 1; x++) {
@@ -184,9 +187,14 @@ export default function Ocean() {
     };
     resize();
 
-    // ---- Pointer: stamp along the path since the last event
+    // ---- Pointer: stamp along the path since the last event. Only a mouse
+    // ripples the water: on touch screens a swipe is a scroll, and ripples
+    // chasing it fight the snap down to the essay, so there the water only
+    // swells.
+    const canRipple = matchMedia("(hover: hover) and (pointer: fine)").matches;
     let last = null;
     const onMove = (e) => {
+      if (e.pointerType !== "mouse") return;
       if (window.scrollY > innerHeight * 0.6) return void (last = null);
       const x = e.clientX, y = e.clientY;
       if (last) {
@@ -212,11 +220,13 @@ export default function Ocean() {
       const dt = Math.min(100, now - lastT);
       lastT = now;
       acc += dt;
-      while (acc >= STEP) {
-        step();
-        acc -= STEP;
+      if (canRipple) {
+        while (acc >= STEP) {
+          step();
+          acc -= STEP;
+        }
+        upload();
       }
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, sw, sh, 0, gl.RED, gl.FLOAT, cur);
       gl.uniform1f(uTime, reduce ? 0 : (now - t0) / 1000);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (!reduce || last) raf = requestAnimationFrame(frame);
@@ -233,8 +243,10 @@ export default function Ocean() {
       resize();
       start();
     };
-    window.addEventListener("pointermove", onMove, { passive: true });
-    document.addEventListener("pointerleave", onLeave);
+    if (canRipple) {
+      window.addEventListener("pointermove", onMove, { passive: true });
+      document.addEventListener("pointerleave", onLeave);
+    }
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     start();
