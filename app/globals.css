@@ -255,6 +255,50 @@ a {
   color: var(--ink);
 }
 
+/* Book a Demo: a solid button at the pill's end. Ink on paper; over the
+   ocean it turns white with ink text. */
+.nav__cta {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+  font-family: var(--font-sans);
+  font-size: 15.75px;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease,
+    opacity 200ms ease;
+}
+
+.nav {
+  --cta-bg: var(--ink);
+  --cta-ink: #fff;
+}
+
+.nav[data-tone="ocean"] {
+  --cta-bg: #fff;
+  --cta-ink: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav__cta:hover {
+    opacity: 0.85;
+  }
+}
+
+.nav__cta:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .nav__link:not([aria-current="page"]):hover {
     background: var(--link-hover);
@@ -789,14 +833,19 @@ html:has(.hero) {
   }
 }
 
-/* Phones: five links have to fit, so the pill tightens in steps */
+/* Phones: four links and the demo button have to fit, so the pill tightens in steps */
 @media (max-width: 720px) {
+  .nav__cta-long {
+    display: none;
+  }
+
   .nav {
     gap: 8px;
     padding-left: 14px;
   }
 
-  .nav__link {
+  .nav__link,
+  .nav__cta {
     padding: 0 10px;
     font-size: 14.5px;
   }
@@ -817,7 +866,8 @@ html:has(.hero) {
     gap: 0;
   }
 
-  .nav__link {
+  .nav__link,
+  .nav__cta {
     padding: 0 7px;
     font-size: 13.5px;
   }
@@ -828,7 +878,8 @@ html:has(.hero) {
     padding-left: 10px;
   }
 
-  .nav__link {
+  .nav__link,
+  .nav__cta {
     padding: 0 5.5px;
     font-size: 13px;
   }
@@ -845,7 +896,8 @@ html:has(.hero) {
     height: 18px;
   }
 
-  .nav__link {
+  .nav__link,
+  .nav__cta {
     padding: 0 4px;
     font-size: 12px;
   }

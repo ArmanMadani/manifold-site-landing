@@ -9,16 +9,17 @@ import LiquidGlass from "./LiquidGlass";
 const LINKS = [
   // About is the essay under the home screen, not a page of its own
   { href: "/#about", label: "About" },
+  { href: "/product", label: "Product" },
   { href: "/research", label: "Research" },
-  { href: "/data", label: "Data" },
   { href: "/contact", label: "Contact" },
-  // dot: a notification-style red dot to draw the eye
-  { href: "/subscribe", label: "Subscribe", dot: true },
 ];
 
-// Set once someone has been to /subscribe; bump the version to show the dot
-// to everyone again
-const DOT_SEEN = "subscribe-dot-v1";
+// The call to action at the pill's end, with a notification-style red dot
+const DEMO = "/demo";
+
+// Set once someone has been to the demo page; bump the version to show the
+// dot to everyone again
+const DOT_SEEN = "demo-dot-v1";
 
 const activeIndex = (path) =>
   LINKS.findIndex(({ href }) => path === href || path.startsWith(`${href}/`));
@@ -31,6 +32,7 @@ export default function SiteNav() {
   const [inEssay, setInEssay] = useState(false);
   const active =
     pathname === "/" && inEssay ? LINKS.findIndex((l) => l.href === "/#about") : activeIndex(pathname);
+  const onDemo = pathname === DEMO;
   const navRef = useRef(null);
   const linkRefs = useRef([]);
   const prevActive = useRef(null);
@@ -64,11 +66,11 @@ export default function SiteNav() {
   useEffect(() => {
     let seen = false;
     try {
-      if (LINKS[active]?.dot) localStorage.setItem(DOT_SEEN, "1");
+      if (onDemo) localStorage.setItem(DOT_SEEN, "1");
       seen = localStorage.getItem(DOT_SEEN) === "1";
     } catch {}
     setShowDot(!seen);
-  }, [active]);
+  }, [onDemo]);
 
   const measure = (index, slide) => {
     const el = linkRefs.current[index];
@@ -132,7 +134,7 @@ export default function SiteNav() {
             data-slide={tab.slide}
             style={{ "--x": `${tab.x}px`, "--w": `${tab.w}px` }}
           />
-          {LINKS.map(({ href, label, dot }, i) => (
+          {LINKS.map(({ href, label }, i) => (
             <Link
               key={href}
               href={href}
@@ -140,14 +142,22 @@ export default function SiteNav() {
               className="nav__link"
               aria-current={i === active ? "page" : undefined}
             >
-              <span className="nav__label">
-                {label}
-                {/* gone for good once the page it points to has been visited */}
-                {dot && showDot && <span className="nav__dot" aria-hidden="true" />}
-              </span>
+              {label}
             </Link>
           ))}
         </div>
+        <Link
+          href={DEMO}
+          className="nav__cta"
+          aria-current={onDemo ? "page" : undefined}
+        >
+          <span className="nav__label">
+            {/* phones show just "Demo" so the pill fits */}
+            <span className="nav__cta-long">Book a </span>Demo
+            {/* gone for good once the demo page has been visited */}
+            {showDot && <span className="nav__dot" aria-hidden="true" />}
+          </span>
+        </Link>
       </nav>
     </header>
   );

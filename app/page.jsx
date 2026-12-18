@@ -69,8 +69,7 @@ export default function Home() {
         <div className="hero__center">
           <h1 className="hero__title">Manifold Research</h1>
           <p className="hero__tagline">
-            We collect data, analyze policy, and publish research on AI’s
-            socioeconomic impacts.
+            Remarkably intelligent agents that prevent churn and increase conversion.
           </p>
         </div>
         <ScrollFade className="hero__bar">
