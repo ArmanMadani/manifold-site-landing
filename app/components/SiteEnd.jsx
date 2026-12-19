@@ -1,6 +1,6 @@
 import Copyright from "./Copyright";
 
-// Closing row after the essay: name and tagline, and the copyright.
+// Closing row at the foot of the home page: name and tagline, and the copyright.
 export default function SiteEnd() {
   return (
     <footer className="footer footer--end">

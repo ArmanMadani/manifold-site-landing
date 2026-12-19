@@ -312,14 +312,14 @@ a {
 }
 
 /* ============================================================
-   Home: opening screen, then the essay
+   Home: opening screen, then the sections below
    ============================================================ */
-/* Scroll snaps between the opening screen and the top of the essay. The
-   essay is one snap area taller than the screen, so within it scrolling is
+/* Scroll snaps between the opening screen and the top of the sections. They
+   are one snap area taller than the screen, so within it scrolling is
    free. */
 html:has(.hero) {
   scroll-snap-type: y mandatory;
-  /* the nav's About link glides down to the essay */
+  /* the nav's About link glides down to About us */
   scroll-behavior: smooth;
 }
 
@@ -395,131 +395,1078 @@ html:has(.hero) {
   margin-top: auto;
 }
 
-.essay {
-  width: 100%;
-  max-width: calc(640px + 2 * var(--gutter));
-  margin: 0 auto;
-  /* padding puts the snapped title just below the nav */
-  padding: 136px var(--gutter) clamp(100px, 16vh, 160px);
-  font-family: var(--font-sans);
-  font-size: 17px;
-  line-height: 1.6;
-  letter-spacing: -0.005em;
-  color: var(--ink);
-}
-
-/* The essay plus the closing row: one snap area. Its margin is space before
-   the snap point. */
-.essay-wrap {
+/* ============================================================
+   Home sections: walkthrough, outcomes, about
+   ============================================================ */
+/* Everything under the opening screen plus the closing row: one snap area.
+   Its margin is space before the snap point. */
+.home-sections {
   /* flow-root keeps the closing row's bottom margin inside this snap area;
      if it collapsed out, the last pixels of the page would belong to no
-     snap area and scrolling to the end would snap back to the essay's top */
+     snap area and scrolling to the end would snap back to the top */
   display: flow-root;
   margin-top: clamp(0px, 10vh, 100px);
   scroll-snap-align: start;
 }
 
-.essay__head {
-  margin-bottom: 56px;
+.section {
+  width: 100%;
+  max-width: calc(1180px + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  color: var(--ink);
 }
 
-.essay__title {
-  margin: 0;
+.section--walk {
+  /* puts the snapped heading just below the nav */
+  padding-top: 136px;
+}
+
+.section--outcomes,
+.section--about {
+  padding-top: clamp(96px, 14vh, 160px);
+}
+
+.section--about {
+  padding-bottom: clamp(100px, 16vh, 160px);
+  /* the nav's About link lands with the heading clear of the nav */
+  scroll-margin-top: calc(var(--edge) + var(--bar-h) - clamp(96px, 14vh, 160px) + 32px);
+}
+
+.section__head {
+  max-width: 640px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.section__kicker {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.section__title {
+  margin: 12px 0 0;
   font-family: var(--font-serif);
-  font-size: clamp(30px, 3vw, 38px);
+  font-size: clamp(23px, 2vw, 28px);
   font-weight: 400;
   line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.section__intro {
+  margin-top: 16px;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.6;
   letter-spacing: -0.005em;
-}
-
-.essay__byline {
-  margin-top: 14px;
-  font-size: 14px;
   color: var(--muted);
 }
 
-.essay p + p {
-  margin-top: 1.3em;
+/* Fade-and-lift on first view (Reveal.jsx). Only hidden when scripts run,
+   so the content never stays invisible without them. */
+@media (scripting: enabled) {
+  .reveal {
+    opacity: 0;
+    translate: 0 18px;
+    transition:
+      opacity 700ms var(--ease-out),
+      translate 700ms var(--ease-out);
+  }
+
+  .reveal[data-shown="true"] {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
-.essay h3 {
-  margin: 64px 0 22px;
-  font-family: var(--font-serif);
-  font-size: clamp(23px, 2vw, 27px);
-  font-weight: 400;
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    translate: none;
+    transition: opacity 300ms ease;
+  }
+}
+
+/* ---- Walkthrough (Walkthrough.jsx) ----
+   The block pins just under the nav while a spacer after it gives the page
+   one stretch of scrolling per step. */
+.walk {
+  --pin-top: calc(var(--edge) + var(--bar-h) + 24px);
+  position: relative;
+  margin-top: 40px;
+}
+
+.walk__pin {
+  position: sticky;
+  top: var(--pin-top);
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 80px);
+}
+
+.walk__spacer {
+  height: calc(var(--steps) * 55svh);
+}
+
+.walk__steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.walk__step {
+  position: relative;
+  padding: 14px 0 14px 24px;
+}
+
+/* the rail: faint for every step, ink beside the current one */
+.walk__step::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: var(--faint);
+  transition: background-color 300ms ease;
+}
+
+.walk__step[data-active="true"]::before {
+  width: 2px;
+  background: var(--ink);
+}
+
+.walk__heading {
+  margin: 0;
+  font: inherit;
+}
+
+.walk__title {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  text-align: left;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 300ms ease;
+}
+
+.walk__title:hover,
+.walk__step[data-active="true"] .walk__title {
+  color: var(--ink);
+}
+
+.walk__title:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+/* The current step's number and text open; the others fold away */
+.walk__fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 450ms var(--ease-out),
+    opacity 300ms ease;
+}
+
+.walk__fold > * {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.walk__step[data-active="true"] .walk__fold {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.walk__num {
+  display: block;
+  padding-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.walk__body {
+  padding-top: 8px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* phones only */
+.walk__dots {
+  display: none;
+}
+
+.walk__stage {
+  position: relative;
+  aspect-ratio: 16 / 11;
+  /* stays inside the screen under the nav on short windows */
+  max-height: calc(100svh - var(--pin-top) - 32px);
+  width: 100%;
+  justify-self: center;
+}
+
+.walk__slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  scale: 1.015;
+  transition:
+    opacity 600ms ease,
+    scale 900ms var(--ease-out);
+}
+
+.walk__slide[data-active="true"] {
+  opacity: 1;
+  scale: 1;
+}
+
+/* The panel each scene sits in, in the ocean's colors */
+.walk__visual {
+  height: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 20% 10%, rgba(143, 158, 180, 0.35), transparent 60%),
+    linear-gradient(160deg, #1d3d58 0%, #10304b 55%, #0a2236 100%);
+  box-shadow: 0 20px 50px rgba(10, 30, 45, 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .walk__fold,
+  .walk__slide {
+    transition: opacity 200ms ease;
+    scale: none;
+  }
+}
+
+
+/* ---- Walkthrough scenes (WalkScenes.jsx): a 480×384 stage scaled to fit
+   the panel; frosted cards on the ocean blue, mono labels, brand-mark
+   orange for what's being worked on, blue for done, red for trouble ---- */
+.sc-box {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  text-align: left;
+  --sc-ink: #f3f2ef;
+  --sc-muted: rgba(243, 242, 239, 0.6);
+  --sc-rule: rgba(243, 242, 239, 0.2);
+  --sc-paper: rgba(6, 20, 33, 0.5);
+  --sc-accent: #eb9e2b;
+  --sc-accent-tint: rgba(235, 158, 43, 0.24);
+  --sc-ok: #6fb7d6;
+  --sc-ok-tint: rgba(111, 183, 214, 0.22);
+  --sc-neg: #f0645a;
+  --sc-neg-tint: rgba(240, 100, 90, 0.2);
+  color: var(--sc-ink);
+}
+
+.sc-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 480px;
+  height: 384px;
+  transform: translate(-50%, -50%) scale(var(--s, 1));
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.sc-stage .scene,
+.sc-stage .scene > svg {
+  position: absolute;
+  inset: 0;
+  width: 480px;
+  height: 384px;
+  overflow: visible;
+}
+
+.sc-stage .draw {
+  stroke-dasharray: 1 1;
+}
+
+.sc-card {
+  position: absolute;
+  padding: 10px 12px;
+  border: 1px solid var(--sc-rule);
+  border-radius: 10px;
+  background: var(--sc-paper);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.6);
+}
+
+.sc-k,
+.sc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sc-muted);
+}
+
+.sc-rows {
+  display: grid;
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.sc-rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sc-rows.wide {
+  gap: 0;
+  margin-top: 8px;
+}
+
+.sc-rows.wide > div {
+  padding: 6px 0;
+  border-top: 1px solid var(--sc-rule);
+}
+
+.sc-stage .lab {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--sc-muted);
+}
+
+.sc-stage .neg {
+  color: var(--sc-neg);
+}
+
+.sc-quote {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.hl {
+  padding: 0 2px;
+  margin: 0 -1px;
+  border-radius: 3px;
+  background-image: linear-gradient(var(--sc-accent-tint), var(--sc-accent-tint));
+  background-repeat: no-repeat;
+  background-size: calc(var(--h, 0) * 100%) 100%;
+  transition: color 200ms;
+}
+
+.hl.lit {
+  color: var(--sc-accent);
+}
+
+.sc-chip {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 104px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--sc-rule);
+  border-radius: 13px;
+  background: var(--sc-paper);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.sc-chip i {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sc-accent);
+}
+
+.sc-entity {
+  padding: 14px 14px 10px;
+  border-color: rgba(243, 242, 239, 0.7);
+}
+
+.sc-name {
+  margin: 2px 0 10px;
+  font-family: var(--font-sans);
+  font-size: 19px;
+  font-weight: 500;
   line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
-.essay section:first-of-type h3 {
-  margin-top: 0;
+.sc-name.small {
+  font-size: 16px;
+  margin-bottom: 4px;
 }
 
-.essay__list {
-  margin: 1.1em 0 0;
-  padding-left: 1.4em;
+.sc-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  white-space: nowrap;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
 }
 
-.essay__list li + li {
-  margin-top: 0.35em;
+.sc-pill.accent {
+  background: var(--sc-accent-tint);
+  color: var(--sc-accent);
 }
 
-.essay__list li::marker {
-  color: var(--muted);
+.sc-pill.ok {
+  background: var(--sc-ok-tint);
+  color: var(--sc-ok);
 }
 
-/* Footnote markers in the text */
-.essay__ref {
-  font-size: 0.68em;
-  line-height: 0;
-  margin-left: 0.1em;
+.sc-pill.neg {
+  background: var(--sc-neg-tint);
+  color: var(--sc-neg);
 }
 
-.essay__ref a {
-  text-decoration: none;
-  color: var(--muted);
+.sc-embed {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  margin-bottom: 8px;
 }
 
-.essay__ref a:hover {
+.sc-embed i {
+  flex: 1;
+  border-radius: 2px;
+  background: var(--sc-accent);
+}
+
+.sc-field {
+  display: grid;
+  grid-template-columns: 80px 62px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 0;
+  border-top: 1px solid var(--sc-rule);
+}
+
+.sc-field .f {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--sc-muted);
+}
+
+.sc-field .v {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.sc-field .p,
+.sc-dd {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--sc-muted);
+}
+
+.sc-foot {
+  margin-top: 2px;
+  padding-top: 7px;
+  border-top: 1px solid var(--sc-rule);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--sc-muted);
+}
+
+/* scene 2 */
+.sc-plot {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  width: 278px;
+  height: 360px;
+  padding: 10px 12px;
+  border: 1px solid var(--sc-rule);
+  border-radius: 10px;
+}
+
+.sc-dot {
+  transition: fill 400ms ease;
+}
+
+.sc-ring {
+  opacity: 0;
+  stroke-width: 1;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sc-ring.on {
+  animation: sc-ring 1.8s ease-out infinite;
+}
+
+@keyframes sc-ring {
+  from {
+    opacity: 0.9;
+    scale: 0.4;
+  }
+  to {
+    opacity: 0;
+    scale: 1.4;
+  }
+}
+
+.sc-label {
+  position: absolute;
+  translate: -50% 0;
+  padding: 2px 7px;
+  border-radius: 9px;
+  background: var(--sc-paper);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+
+.sc-tt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.sc-tt i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.sc-seg .sc-pill {
+  margin: 8px 0 6px;
+}
+
+.sc-score {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 9px 0 6px;
+}
+
+.sc-score .v {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.sc-bar {
+  position: relative;
+  flex: 1;
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--sc-rule);
+  overflow: hidden;
+}
+
+.sc-bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 2px;
+}
+
+/* scene 3 */
+.sc-guard {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+}
+
+.sc-meter + .sc-meter {
+  margin-top: 10px;
+}
+
+.sc-meter > div {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.sc-copy {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.sc-hist {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 42px;
+}
+
+.sc-hist i {
+  flex: 1;
+  border-radius: 2px 2px 0 0;
+  background: var(--sc-muted);
+  opacity: 0.5;
+}
+
+.sc-hist i.on {
+  background: var(--sc-accent);
+  opacity: 1;
+}
+
+.sc-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--sc-muted);
+}
+
+/* scene 4 */
+.sc-chart svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.sc-grid {
+  stroke: var(--sc-rule);
+  stroke-dasharray: 2 3;
+}
+
+.sc-tick {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  fill: var(--sc-muted);
+}
+
+.sc-legend {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  display: flex;
+  gap: 14px;
+  font-size: 10.5px;
+}
+
+.sc-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sc-legend i {
+  width: 10px;
+  height: 2px;
+  border-radius: 1px;
+}
+
+.sc-legend .lab {
+  margin-left: auto;
+}
+
+.sc-cols {
+  display: flex;
+  gap: 4px;
+  height: 78px;
+}
+
+.sc-cols > span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.sc-cols i {
+  flex-basis: 0;
+  border-radius: 1px;
+}
+
+.sc-big {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--sc-accent);
+}
+
+.sc-result .sc-dd {
+  margin-top: 4px;
+  font-size: 10.5px;
+}
+
+.sc-next {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--sc-ok);
+}
+
+/* scene 5 */
+.sc-modes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 10px 0 6px;
+  padding: 3px;
+  border: 1px solid var(--sc-rule);
+  border-radius: 8px;
+  font-size: 9px;
+  letter-spacing: -0.01em;
+}
+
+.sc-modes span {
+  position: relative;
+  padding: 5px 0;
+  text-align: center;
+  color: var(--sc-muted);
+  transition: color 300ms ease;
+}
+
+.sc-modes span.on {
+  color: #0c1c2b;
+  font-weight: 600;
+}
+
+.sc-modes .sc-thumb {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  bottom: 3px;
+  width: calc((100% - 6px) / 3);
+  padding: 0;
+  border-radius: 6px;
+  background: var(--sc-ink);
+}
+
+.sc-qrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.sc-approve {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border-color: rgba(111, 183, 214, 0.6);
+}
+
+.sc-tick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--sc-ok);
+  color: #0c1c2b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sc-approve .sc-dd {
+  margin-top: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-ring.on {
+    animation: none;
+  }
+}
+
+/* Phones and narrow windows: still pinned, stacked and centered. Only the
+   current step's text shows, the visual sits below it, and dots mark the
+   step. */
+@media (max-width: 900px) {
+  .walk {
+    --pin-top: calc(var(--edge) + var(--bar-h) + 16px);
+    margin-top: 32px;
+  }
+
+  .walk__pin {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  /* every step in one cell, so the block keeps the tallest step's height
+     and nothing jumps as they swap */
+  .walk__steps {
+    display: grid;
+    width: 100%;
+    max-width: 34em;
+  }
+
+  .walk__step {
+    grid-area: 1 / 1;
+    padding: 0;
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 10px;
+    transition:
+      opacity 450ms ease,
+      translate 450ms var(--ease-out),
+      visibility 0s 450ms;
+  }
+
+  .walk__step[data-active="true"] {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+    transition:
+      opacity 450ms ease 120ms,
+      translate 450ms var(--ease-out) 120ms;
+  }
+
+  .walk__step::before {
+    display: none;
+  }
+
+  .walk__fold,
+  .walk__step[data-active] .walk__fold {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition: none;
+  }
+
+  .walk__title,
+  .walk__step[data-active] .walk__title {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 400;
+    text-align: center;
+    color: var(--ink);
+    cursor: default;
+  }
+
+  .walk__body {
+    font-size: 14.5px;
+  }
+
+  .walk__stage {
+    width: 100%;
+    max-width: 520px;
+    aspect-ratio: 5 / 4;
+    /* short phones: shrink the visual so text, visual and dots all fit */
+    max-height: calc(100svh - var(--pin-top) - 260px);
+  }
+
+  .walk__visual {
+    border-radius: 14px;
+  }
+
+  .walk__dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .walk__dot {
+    width: 18px;
+    height: 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    background: var(--faint);
+    transition:
+      background-color 300ms ease,
+      width 300ms var(--ease-out);
+  }
+
+  .walk__dot[data-active="true"] {
+    width: 28px;
+    background: var(--ink);
+  }
+}
+
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+  .walk__step,
+  .walk__step[data-active="true"] {
+    translate: none;
+  }
+}
+
+/* ---- Outcomes ---- */
+.outcomes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.outcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 26px 18px 27px;
+  border-radius: 14px;
+  background: #fff;
+  text-align: center;
+  box-shadow:
+    0 0 0 1px rgba(27, 27, 26, 0.06),
+    0 1px 2px rgba(27, 27, 26, 0.04);
+}
+
+.outcome__figure {
+  font-family: var(--font-sans);
+  font-size: clamp(40px, 3.8vw, 52px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.outcome__text {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.4;
   color: var(--ink);
+  opacity: 0.78;
+  /* no lone word on the last line */
+  text-wrap: pretty;
 }
 
-.essay__follow {
+/* Three across only while each text still fits in two lines */
+@media (max-width: 1100px) {
+  .outcomes {
+    grid-template-columns: 1fr;
+    max-width: 480px;
+    margin-inline: auto;
+  }
+}
+
+/* ---- Logos: one muted tone, drifting left to right ---- */
+.logos {
   margin-top: 56px;
+  overflow: hidden;
+  /* fade in and out at the edges */
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
 
-.essay__follow a {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+.logos__track {
+  display: flex;
+  width: max-content;
+  animation: logos-drift 38s linear infinite;
 }
 
-/* Footnotes: small, below a short rule */
-.essay__notes {
-  margin: 72px 0 0;
-  padding: 24px 0 0 1.4em;
-  border-top: 1px solid rgba(12, 13, 11, 0.12);
-  max-width: 100%;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--muted);
+/* moving right: start one set to the left and slide to zero, then loop */
+@keyframes logos-drift {
+  from {
+    translate: -50% 0;
+  }
+  to {
+    translate: 0 0;
+  }
 }
 
-.essay__notes li + li {
-  margin-top: 0.5em;
+@media (hover: hover) and (pointer: fine) {
+  .logos:hover .logos__track {
+    animation-play-state: paused;
+  }
 }
 
-.essay__notes a {
-  text-decoration: none;
+.logos__set {
+  display: flex;
+  align-items: center;
+  gap: clamp(48px, 6vw, 88px);
+  /* the gap after the last logo, so the loop is seamless */
+  padding: 8px clamp(48px, 6vw, 88px) 8px 0;
+  margin: 0;
+  list-style: none;
 }
 
-.essay__notes a:hover {
-  color: var(--ink);
+.logos__item {
+  flex: none;
+  display: flex;
+  align-items: center;
+  opacity: 0.5;
 }
 
-/* footnote jumps land clear of the fixed nav */
-.essay__ref,
-.essay__notes li {
-  scroll-margin-top: 120px;
+.logos__item img {
+  display: block;
+  width: auto;
+  /* every brand color becomes the same ink */
+  filter: brightness(0);
+}
+
+.logos__odi {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #000;
+  white-space: nowrap;
+}
+
+.logos__odi img {
+  height: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logos {
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .logos__track {
+    animation: none;
+    width: auto;
+    justify-content: center;
+  }
+
+  .logos__set {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 32px;
+    padding-right: 0;
+  }
+
+  .logos__set[aria-hidden] {
+    display: none;
+  }
 }
 
 /* ============================================================
@@ -572,7 +1519,7 @@ html:has(.hero) {
   justify-content: center;
 }
 
-/* After the essay: name and tagline left, copyright right */
+/* Closing row: name and tagline left, copyright right */
 .footer--end {
   justify-content: space-between;
 }

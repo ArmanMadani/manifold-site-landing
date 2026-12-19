@@ -10,7 +10,7 @@ import { useEffect, useRef } from "react";
    two-buffer ripple scheme) that the cursor disturbs as it moves; its
    heights go up as a texture each frame and bend the surface in the shader.
    The layer is fixed to the viewport and fades out as the page scrolls, so
-   the essay sits on plain paper. Colors after llmh.com's water. */
+   the sections below sit on plain paper. Colors after llmh.com's water. */
 
 const VERT = `#version 300 es
 in vec2 a;
@@ -189,7 +189,7 @@ export default function Ocean() {
 
     // ---- Pointer: stamp along the path since the last event. Only a mouse
     // ripples the water: on touch screens a swipe is a scroll, and ripples
-    // chasing it fight the snap down to the essay, so there the water only
+    // chasing it fight the snap down to the sections, so there the water only
     // swells.
     const canRipple = matchMedia("(hover: hover) and (pointer: fine)").matches;
     let last = null;

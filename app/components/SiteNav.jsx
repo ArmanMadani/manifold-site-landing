@@ -7,7 +7,7 @@ import BrandMark from "./BrandMark";
 import LiquidGlass from "./LiquidGlass";
 
 const LINKS = [
-  // About is the essay under the home screen, not a page of its own
+  // About is the About us section on the home page, not a page of its own
   { href: "/#about", label: "About" },
   { href: "/product", label: "Product" },
   { href: "/research", label: "Research" },
@@ -28,10 +28,10 @@ const activeIndex = (path) =>
 // slides to the new one on navigation (hidden on pages outside the nav).
 export default function SiteNav() {
   const pathname = usePathname();
-  // On the home page, About is current once the essay is in view
-  const [inEssay, setInEssay] = useState(false);
+  // On the home page, About is current once the About us section is in view
+  const [inAbout, setInAbout] = useState(false);
   const active =
-    pathname === "/" && inEssay ? LINKS.findIndex((l) => l.href === "/#about") : activeIndex(pathname);
+    pathname === "/" && inAbout ? LINKS.findIndex((l) => l.href === "/#about") : activeIndex(pathname);
   const onDemo = pathname === DEMO;
   const navRef = useRef(null);
   const linkRefs = useRef([]);
@@ -47,12 +47,13 @@ export default function SiteNav() {
   useEffect(() => {
     if (pathname !== "/") {
       setOverOcean(false);
-      setInEssay(false);
+      setInAbout(false);
       return;
     }
     const update = () => {
       setOverOcean(window.scrollY < window.innerHeight * 0.3);
-      setInEssay(window.scrollY >= window.innerHeight * 0.5);
+      const about = document.getElementById("about");
+      setInAbout(!!about && about.getBoundingClientRect().top < window.innerHeight * 0.5);
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
