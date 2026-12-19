@@ -7,9 +7,10 @@ import BrandMark from "./BrandMark";
 import LiquidGlass from "./LiquidGlass";
 
 const LINKS = [
-  // About is the About us section on the home page, not a page of its own
+  // Product and About are sections of the home page, not pages of their own:
+  // the walkthrough, and Outcomes through About us
+  { href: "/#product", label: "Product" },
   { href: "/#about", label: "About" },
-  { href: "/product", label: "Product" },
   { href: "/research", label: "Research" },
   { href: "/contact", label: "Contact" },
 ];
@@ -28,10 +29,10 @@ const activeIndex = (path) =>
 // slides to the new one on navigation (hidden on pages outside the nav).
 export default function SiteNav() {
   const pathname = usePathname();
-  // On the home page, About is current once the About us section is in view
-  const [inAbout, setInAbout] = useState(false);
+  // On the home page, the link for the section in view is current
+  const [section, setSection] = useState(null);
   const active =
-    pathname === "/" && inAbout ? LINKS.findIndex((l) => l.href === "/#about") : activeIndex(pathname);
+    pathname === "/" ? LINKS.findIndex((l) => section && l.href === `/#${section}`) : activeIndex(pathname);
   const onDemo = pathname === DEMO;
   const navRef = useRef(null);
   const linkRefs = useRef([]);
@@ -47,13 +48,18 @@ export default function SiteNav() {
   useEffect(() => {
     if (pathname !== "/") {
       setOverOcean(false);
-      setInAbout(false);
+      setSection(null);
       return;
     }
     const update = () => {
       setOverOcean(window.scrollY < window.innerHeight * 0.3);
-      const about = document.getElementById("about");
-      setInAbout(!!about && about.getBoundingClientRect().top < window.innerHeight * 0.5);
+      // the last section whose top has passed the middle of the screen
+      let current = null;
+      for (const id of ["product", "about"]) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top < window.innerHeight * 0.5) current = id;
+      }
+      setSection(current);
     };
     update();
     window.addEventListener("scroll", update, { passive: true });

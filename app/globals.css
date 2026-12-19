@@ -429,7 +429,10 @@ html:has(.hero) {
 
 .section--about {
   padding-bottom: clamp(100px, 16vh, 160px);
-  /* the nav's About link lands with the heading clear of the nav */
+}
+
+/* the nav's About link lands with the Outcomes heading clear of the nav */
+.section--outcomes {
   scroll-margin-top: calc(var(--edge) + var(--bar-h) - clamp(96px, 14vh, 160px) + 32px);
 }
 

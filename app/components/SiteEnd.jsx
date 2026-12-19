@@ -6,7 +6,7 @@ export default function SiteEnd() {
     <footer className="footer footer--end">
       <div className="footer__brand">
         <p className="footer__name">Manifold Research</p>
-        <p className="footer__tagline">We research frontier technology’s social impacts</p>
+        <p className="footer__tagline">Remarkably intelligent agents that grow revenue</p>
       </div>
       <Copyright className="footer__aside" />
     </footer>

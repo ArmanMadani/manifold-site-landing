@@ -132,7 +132,7 @@ export default function Home() {
       {/* Everything under the opening screen is one snap area, so scrolling
           within it is free all the way to the closing row */}
       <div className="home-sections">
-        <section className="section section--walk" aria-labelledby="walk-title">
+        <section className="section section--walk" id="product" aria-labelledby="walk-title">
           <SectionHead kicker={WALKTHROUGH.kicker}>
             <h2 className="section__title" id="walk-title">
               {WALKTHROUGH.title}
@@ -142,7 +142,7 @@ export default function Home() {
           <Walkthrough steps={WALKTHROUGH.steps} />
         </section>
 
-        <section className="section section--outcomes">
+        <section className="section section--outcomes" id="about">
           <SectionHead kicker={OUTCOMES.kicker} title={OUTCOMES.title} />
           <ul className="outcomes">
             {OUTCOMES.items.map((item, i) => (
@@ -159,7 +159,7 @@ export default function Home() {
           </ul>
         </section>
 
-        <section className="section section--about" id="about">
+        <section className="section section--about">
           <SectionHead kicker={ABOUT.kicker} title={ABOUT.title}>
             <p className="section__intro">{ABOUT.text}</p>
           </SectionHead>

@@ -1,7 +1,6 @@
-import Placeholder from "../components/Placeholder";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Product" };
-
+// Product is the walkthrough on the home page; keep /product links working
 export default function ProductPage() {
-  return <Placeholder title="Product" />;
+  redirect("/#product");
 }
